@@ -1,2 +1,14 @@
-import {NextResponse} from "next/server";
-export async function POST(req:Request){try{const body=await req.json();const task=String(body.task||"").trim();if(!task)return NextResponse.json({error:"Task is required"},{status:400});return NextResponse.json({status:"provider_configuration_required",final:{output:"The workspace is connected. Configure provider API keys in Vercel Environment Variables to enable live multi-agent execution."},task});}catch{return NextResponse.json({error:"Invalid request"},{status:400});}}
+import { NextResponse } from "next/server";
+import { orchestrate } from "@/lib/orchestrator";
+export const maxDuration=300;
+export async function POST(req:Request){
+ try{
+  const body=await req.json();
+  const name=String(body.project?.name||"Untitled Project");
+  const objective=String(body.project?.objective||"");
+  const task=String(body.task||"").trim();
+  if(!task)return NextResponse.json({error:"task is required"},{status:400});
+  const result=await orchestrate({name,objective,constraints:Array.isArray(body.project?.constraints)?body.project.constraints:[]},task);
+  return NextResponse.json(result);
+ }catch(error){return NextResponse.json({error:error instanceof Error?error.message:"Agent council failed"} ,{status:500});}
+}
