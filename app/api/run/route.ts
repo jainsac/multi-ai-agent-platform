@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";
+export async function POST(req:Request){try{const body=await req.json();const task=String(body.task||"").trim();if(!task)return NextResponse.json({error:"Task is required"},{status:400});return NextResponse.json({status:"provider_configuration_required",final:{output:"The workspace is connected. Configure provider API keys in Vercel Environment Variables to enable live multi-agent execution."},task});}catch{return NextResponse.json({error:"Invalid request"},{status:400});}}
