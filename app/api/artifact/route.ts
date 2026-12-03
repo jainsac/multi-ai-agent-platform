@@ -16,7 +16,7 @@ export async function POST(req:Request){
   if(body.format==="pptx"){
    const pptx=new PptxGenJS();pptx.layout="LAYOUT_WIDE";pptx.author="AI Project OS";pptx.subject=String(body.projectName||"");pptx.title=title;
    const lines=content.split(/\r?\n/).filter(Boolean);const chunks:string[][]=[];for(let i=0;i<lines.length;i+=7)chunks.push(lines.slice(i,i+7));if(!chunks.length)chunks.push([content]);
-   chunks.forEach((chunk,i)=>{const slide=pptx.addSlide();slide.addText(i===0?title:title+" (continued)",{x:.6,y:.35,w:12,h:.55,fontSize:25,bold:true,color:"17243A"});slide.addText(chunk.join("\n"),{x:.8,y:1.25,w:11.4,h:5.3,fontSize:17,breakLine:false,bullet:false,paraSpaceAfterPt:12,fit:"shrink",color:"26364D",valign:"top"});slide.addText(String(i+1),{x:12.2,y:7.05,w:.4,h:.2,fontSize:9,color:"78869A"});});
+   chunks.forEach((chunk,i)=>{const slide=pptx.addSlide();slide.addText(i===0?title:title+" (continued)",{x:.6,y:.35,w:12,h:.55,fontSize:25,bold:true,color:"17243A"});slide.addText(chunk.join("\n"),{x:.8,y:1.25,w:11.4,h:5.3,fontSize:17,breakLine:false,bullet:false,paraSpaceAfter:12,fit:"shrink",color:"26364D",valign:"top"});slide.addText(String(i+1),{x:12.2,y:7.05,w:.4,h:.2,fontSize:9,color:"78869A"});});
    data=Buffer.from(await pptx.write({outputType:"nodebuffer"}) as ArrayBuffer);type="application/vnd.openxmlformats-officedocument.presentationml.presentation";
   }else if(body.format==="docx"){
    const paragraphs=content.split(/\r?\n/).map((line,i)=>new Paragraph({text:line||" ",heading:i===0?HeadingLevel.HEADING_1:undefined,spacing:{after:180}}));
